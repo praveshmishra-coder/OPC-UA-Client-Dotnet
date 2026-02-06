@@ -1,0 +1,21 @@
+﻿{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.Hosting.Lifetime": "Information",
+      "OpcUaCleanClient": "Information",
+      "System": "Warning"
+    }
+  },
+  "OpcUa": {
+    "Endpoint": "opc.tcp://localhost:4840",
+    "PollingIntervalMs": 2000
+  },
+  "Assets": {
+    "RoboticWelder_01": [
+      "Temperature",
+      "Pressure",
+      "Status"
+    ]
+  }
+}
