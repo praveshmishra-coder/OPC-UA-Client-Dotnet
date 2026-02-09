@@ -53,6 +53,8 @@ namespace OPCUAClient.Services
             try
             {
                 _logger.LogInformation("Asset polling service started");
+                Console.WriteLine("HOSTED SERVICE STARTED");
+
 
                 // Initial connection attempt
                 var connected = await _pollingService.EnsureConnectedAsync(stoppingToken);

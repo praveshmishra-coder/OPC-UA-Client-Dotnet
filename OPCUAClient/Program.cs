@@ -7,7 +7,7 @@ using OPCUAClient.Application.Services;
 using OPCUAClient.Infrastructure.Configuration;
 using OPCUAClient.Infrastructure.Loaders;
 using OPCUAClient.Client;
-
+using OPCUAClient.Services;
 
 namespace OPCUAClient;
 
@@ -42,15 +42,17 @@ class Program
                 services.AddSingleton<INodeReader, OpcUaNodeReader>();
 
                 // Application Layer - Polling Service
-                services.AddSingleton<AssetPollingService>();
 
                 // Register assets from configuration
-                services.AddSingleton(serviceProvider =>
+                services.AddSingleton<AssetPollingService>(serviceProvider =>
                 {
                     var loader = serviceProvider.GetRequiredService<AssetConfigurationLoader>();
-                    var pollingService = serviceProvider.GetRequiredService<AssetPollingService>();
+                    var nodeReader = serviceProvider.GetRequiredService<INodeReader>();
+                    var logger = serviceProvider
+                        .GetRequiredService<ILogger<AssetPollingService>>();
 
-                    // Load assets and register them
+                    var pollingService = new AssetPollingService(nodeReader, logger);
+
                     var assets = loader.LoadAssets();
                     foreach (var asset in assets)
                     {
@@ -59,6 +61,7 @@ class Program
 
                     return pollingService;
                 });
+
 
                 // Hosted Service - Background Polling
                 services.AddHostedService<AssetPollingHostedService>();
@@ -75,6 +78,8 @@ class Program
             })
             .UseConsoleLifetime() // Enable Ctrl+C shutdown
             .Build();
+        Console.WriteLine("PROGRAM STARTED");
+
 
         // Run the host (starts all hosted services)
         await host.RunAsync();
